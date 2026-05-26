@@ -1,0 +1,18 @@
+{
+  "name": "meu-content-spy",
+  "version": "1.0.0",
+  "description": "Dashboard para analisar conteúdo de concorrentes no Instagram com IA",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.0",
+    "better-sqlite3": "^11.6.0",
+    "dotenv": "^16.4.5"
+  },
+  "optionalDependencies": {
+    "@anthropic-ai/sdk": "^0.98.0"
+  }
+}

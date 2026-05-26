@@ -1,0 +1,611 @@
+<!doctype html>
+<html lang="pt">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ContentSpy</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: { mont: ["Montserrat", "sans-serif"] },
+            colors: {
+              spy: {
+                50: "#fdf2f8",
+                100: "#fce7f3",
+                200: "#fbcfe8",
+                500: "#ec4899",
+                600: "#db2777",
+                700: "#be185d",
+                800: "#9d174d",
+                900: "#831843",
+              },
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      body {
+        font-family: "Montserrat", sans-serif;
+      }
+      .loader {
+        border: 3px solid #fce7f3;
+        border-top: 3px solid #db2777;
+        border-radius: 50%;
+        width: 20px;
+        height: 20px;
+        animation: spin 0.8s linear infinite;
+        display: inline-block;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .fade-in {
+        animation: fadeIn 0.3s ease-in;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .score-ring {
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 1.25rem;
+        color: white;
+      }
+    </style>
+  </head>
+  <body class="bg-gray-50 min-h-screen">
+    <!-- Header -->
+    <header class="bg-white border-b border-gray-200 sticky top-0 z-50">
+      <div
+        class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between"
+      >
+        <div class="flex items-center gap-3">
+          <div
+            class="w-10 h-10 bg-spy-600 rounded-xl flex items-center justify-center"
+          >
+            <svg
+              class="w-6 h-6 text-white"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+              />
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+              />
+            </svg>
+          </div>
+          <h1 class="text-xl font-bold text-gray-900">ContentSpy</h1>
+        </div>
+        <div class="flex gap-2">
+          <button
+            onclick="showTab('analyze')"
+            id="tab-analyze"
+            class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-spy-600 text-white"
+          >
+            Analisar
+          </button>
+          <button
+            onclick="showTab('history')"
+            id="tab-history"
+            class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-gray-100 text-gray-600 hover:bg-gray-200"
+          >
+            Historico
+          </button>
+          <button
+            onclick="showTab('competitors')"
+            id="tab-competitors"
+            class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-gray-100 text-gray-600 hover:bg-gray-200"
+          >
+            Concorrentes
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 py-8">
+      <!-- TAB: Analyze -->
+      <div id="panel-analyze">
+        <!-- Single URL -->
+        <div
+          class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 mb-6"
+        >
+          <h2 class="text-lg font-bold text-gray-900 mb-4">
+            Analisar Post / Reel
+          </h2>
+          <div class="flex gap-3">
+            <input
+              id="url-input"
+              type="text"
+              placeholder="Cola aqui o link do Instagram..."
+              class="flex-1 px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-spy-500 focus:border-transparent text-sm"
+            />
+            <input
+              id="niche-input"
+              type="text"
+              placeholder="Nicho (opcional)"
+              value=""
+              class="w-56 px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-spy-500 focus:border-transparent text-sm"
+            />
+            <button
+              onclick="analyzeUrl()"
+              id="btn-analyze"
+              class="px-6 py-3 bg-spy-600 text-white font-semibold rounded-xl hover:bg-spy-700 transition-colors text-sm whitespace-nowrap"
+            >
+              Analisar
+            </button>
+          </div>
+          <div
+            id="analyze-status"
+            class="mt-3 text-sm text-gray-500 hidden"
+          ></div>
+        </div>
+
+        <!-- Scan Profile -->
+        <div
+          class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 mb-6"
+        >
+          <h2 class="text-lg font-bold text-gray-900 mb-4">
+            Scan de Perfil (Top 3 posts)
+          </h2>
+          <div class="flex gap-3">
+            <input
+              id="profile-input"
+              type="text"
+              placeholder="@username do concorrente"
+              class="flex-1 px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-spy-500 focus:border-transparent text-sm"
+            />
+            <button
+              onclick="scanProfile()"
+              id="btn-scan"
+              class="px-6 py-3 bg-gray-800 text-white font-semibold rounded-xl hover:bg-gray-900 transition-colors text-sm whitespace-nowrap"
+            >
+              Scan Top 3
+            </button>
+          </div>
+          <div id="scan-status" class="mt-3 text-sm text-gray-500 hidden"></div>
+        </div>
+
+        <!-- Results -->
+        <div id="results" class="space-y-6"></div>
+      </div>
+
+      <!-- TAB: History -->
+      <div id="panel-history" class="hidden">
+        <div
+          class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 mb-6"
+        >
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-bold text-gray-900">Analises Anteriores</h2>
+            <span id="history-count" class="text-sm text-gray-500"></span>
+          </div>
+          <div id="history-list" class="space-y-4"></div>
+          <div
+            id="history-empty"
+            class="text-center py-12 text-gray-400 hidden"
+          >
+            Nenhuma analise ainda. Cola um link na tab Analisar.
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: Competitors -->
+      <div id="panel-competitors" class="hidden">
+        <div
+          class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 mb-6"
+        >
+          <h2 class="text-lg font-bold text-gray-900 mb-4">Concorrentes</h2>
+          <div class="flex gap-3 mb-6">
+            <input
+              id="comp-input"
+              type="text"
+              placeholder="@username"
+              class="flex-1 px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-spy-500 focus:border-transparent text-sm"
+            />
+            <input
+              id="comp-notes"
+              type="text"
+              placeholder="Notas (opcional)"
+              class="w-64 px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-spy-500 focus:border-transparent text-sm"
+            />
+            <button
+              onclick="addCompetitor()"
+              class="px-6 py-3 bg-spy-600 text-white font-semibold rounded-xl hover:bg-spy-700 transition-colors text-sm"
+            >
+              Adicionar
+            </button>
+          </div>
+          <div id="comp-list" class="space-y-3"></div>
+          <div id="comp-empty" class="text-center py-12 text-gray-400 hidden">
+            Nenhum concorrente adicionado.
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      // Tabs
+      function showTab(tab) {
+        document
+          .querySelectorAll('[id^="panel-"]')
+          .forEach((p) => p.classList.add("hidden"));
+        document.getElementById("panel-" + tab).classList.remove("hidden");
+        document.querySelectorAll(".tab-btn").forEach((b) => {
+          b.className =
+            "tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-gray-100 text-gray-600 hover:bg-gray-200";
+        });
+        document.getElementById("tab-" + tab).className =
+          "tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-spy-600 text-white";
+        if (tab === "history") loadHistory();
+        if (tab === "competitors") loadCompetitors();
+      }
+
+      // Analyze single URL
+      async function analyzeUrl() {
+        const url = document.getElementById("url-input").value.trim();
+        const niche = document.getElementById("niche-input").value.trim();
+        if (!url) return;
+
+        const btn = document.getElementById("btn-analyze");
+        const status = document.getElementById("analyze-status");
+        btn.disabled = true;
+        btn.innerHTML = '<span class="loader"></span>';
+        status.classList.remove("hidden");
+        status.textContent =
+          "A extrair dados do Instagram e a analisar com IA... (pode demorar ~30s)";
+
+        try {
+          const res = await fetch("/api/analyze", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ url, niche }),
+          });
+          const data = await res.json();
+          if (data.error) throw new Error(data.error);
+
+          const container = document.getElementById("results");
+          container.innerHTML = renderAnalysis(data) + container.innerHTML;
+          status.textContent = data.duplicate
+            ? "Post ja analisado anteriormente (a mostrar resultado guardado)"
+            : "Analise completa!";
+          document.getElementById("url-input").value = "";
+        } catch (err) {
+          status.textContent = "Erro: " + err.message;
+          status.classList.add("text-red-500");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Analisar";
+        }
+      }
+
+      // Scan profile
+      async function scanProfile() {
+        const username = document.getElementById("profile-input").value.trim();
+        const niche =
+          document.getElementById("niche-input")?.value.trim() || "";
+        if (!username) return;
+
+        const btn = document.getElementById("btn-scan");
+        const status = document.getElementById("scan-status");
+        btn.disabled = true;
+        btn.innerHTML = '<span class="loader"></span>';
+        status.classList.remove("hidden");
+        status.textContent =
+          "A buscar os 12 ultimos posts e a analisar o Top 3... (pode demorar ~2min)";
+
+        try {
+          const res = await fetch("/api/scan-profile", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username, niche }),
+          });
+          const data = await res.json();
+          if (data.error) throw new Error(data.error);
+
+          const container = document.getElementById("results");
+          const header = `<div class="bg-gray-800 text-white rounded-2xl p-4 mb-4 fade-in">
+          <span class="font-bold">@${data.username}</span> — ${data.total_posts} posts analisados, Top 3 abaixo
+        </div>`;
+          container.innerHTML =
+            header +
+            data.top3.map(renderAnalysis).join("") +
+            container.innerHTML;
+          status.textContent = "Scan completo!";
+          document.getElementById("profile-input").value = "";
+        } catch (err) {
+          status.textContent = "Erro: " + err.message;
+          status.classList.add("text-red-500");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Scan Top 3";
+        }
+      }
+
+      // Render analysis card
+      function renderAnalysis(data) {
+        const a = data.ai_analysis || {};
+        const scoreColor =
+          (a.score || 0) >= 8
+            ? "bg-green-500"
+            : (a.score || 0) >= 5
+              ? "bg-yellow-500"
+              : "bg-red-500";
+
+        return `
+      <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden fade-in">
+        <!-- Header -->
+        <div class="p-6 border-b border-gray-100">
+          <div class="flex items-start justify-between">
+            <div class="flex items-center gap-4">
+              <div class="score-ring ${scoreColor}">${a.score || "?"}</div>
+              <div>
+                <div class="font-bold text-gray-900">@${data.author_username || "?"}</div>
+                <div class="text-sm text-gray-500">${data.post_type || "Post"} ${data.duration ? "· " + Math.round(data.duration) + "s" : ""}</div>
+              </div>
+            </div>
+            <div class="flex gap-4 text-sm text-gray-500">
+              <div class="text-center"><div class="font-bold text-gray-900">${fmt(data.likes)}</div>likes</div>
+              <div class="text-center"><div class="font-bold text-gray-900">${fmt(data.comments_count)}</div>coment.</div>
+              <div class="text-center"><div class="font-bold text-gray-900">${fmt(data.plays)}</div>plays</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Caption preview -->
+        <div class="px-6 py-4 bg-gray-50 border-b border-gray-100">
+          <p class="text-sm text-gray-700 whitespace-pre-line line-clamp-4">${escHtml(data.caption || "").substring(0, 300)}${(data.caption || "").length > 300 ? "..." : ""}</p>
+        </div>
+
+        <!-- AI Analysis -->
+        <div class="p-6 space-y-4">
+          ${
+            a.hook
+              ? `
+          <div>
+            <div class="flex items-center gap-2 mb-1">
+              <span class="text-xs font-bold uppercase text-spy-600">Hook</span>
+              <span class="text-xs px-2 py-0.5 rounded-full ${a.hook.rating === "excelente" ? "bg-green-100 text-green-700" : a.hook.rating === "bom" ? "bg-blue-100 text-blue-700" : "bg-yellow-100 text-yellow-700"}">${a.hook.rating || ""}</span>
+            </div>
+            <p class="text-sm text-gray-600">${escHtml(a.hook.why || "")}</p>
+          </div>`
+              : ""
+          }
+
+          ${
+            a.structure
+              ? `
+          <div>
+            <div class="text-xs font-bold uppercase text-spy-600 mb-1">Estrutura: ${escHtml(a.structure.pattern || "")}</div>
+            <div class="flex flex-wrap gap-2">
+              ${(a.structure.breakdown || []).map((s, i) => `<span class="text-xs bg-gray-100 text-gray-700 px-3 py-1 rounded-full">${i + 1}. ${escHtml(s)}</span>`).join("")}
+            </div>
+          </div>`
+              : ""
+          }
+
+          ${
+            a.what_works
+              ? `
+          <div>
+            <div class="text-xs font-bold uppercase text-green-600 mb-1">O que funciona</div>
+            <ul class="text-sm text-gray-600 space-y-1">${(a.what_works || []).map((w) => `<li class="flex gap-2"><span class="text-green-500 mt-0.5">+</span>${escHtml(w)}</li>`).join("")}</ul>
+          </div>`
+              : ""
+          }
+
+          ${
+            a.what_to_improve?.length
+              ? `
+          <div>
+            <div class="text-xs font-bold uppercase text-amber-600 mb-1">A melhorar</div>
+            <ul class="text-sm text-gray-600 space-y-1">${a.what_to_improve.map((w) => `<li class="flex gap-2"><span class="text-amber-500 mt-0.5">~</span>${escHtml(w)}</li>`).join("")}</ul>
+          </div>`
+              : ""
+          }
+
+          ${
+            a.engagement_analysis
+              ? `
+          <div>
+            <div class="text-xs font-bold uppercase text-spy-600 mb-1">Engagement</div>
+            <p class="text-sm text-gray-600">${escHtml(a.engagement_analysis)}</p>
+          </div>`
+              : ""
+          }
+
+          ${
+            a.cta_analysis
+              ? `
+          <div>
+            <div class="text-xs font-bold uppercase text-spy-600 mb-1">CTA</div>
+            <p class="text-sm text-gray-600">${escHtml(a.cta_analysis)}</p>
+          </div>`
+              : ""
+          }
+
+          ${
+            a.replicable_template
+              ? `
+          <div class="bg-spy-50 rounded-xl p-4">
+            <div class="text-xs font-bold uppercase text-spy-600 mb-1">Template replicavel</div>
+            <p class="text-sm text-gray-700">${escHtml(a.replicable_template)}</p>
+          </div>`
+              : ""
+          }
+
+          ${
+            a.adaptation
+              ? `
+          <div class="bg-gray-800 rounded-xl p-4">
+            <div class="text-xs font-bold uppercase text-spy-300 mb-2">Adaptacao para: ${escHtml(a.adaptation.niche || "")}</div>
+            <p class="text-sm text-gray-200 whitespace-pre-line">${escHtml(a.adaptation.example_caption || "")}</p>
+          </div>`
+              : ""
+          }
+
+          ${
+            a.key_takeaways
+              ? `
+          <div>
+            <div class="text-xs font-bold uppercase text-spy-600 mb-1">Licoes-chave</div>
+            <div class="flex flex-wrap gap-2">${a.key_takeaways.map((t) => `<span class="text-xs bg-spy-100 text-spy-700 px-3 py-1 rounded-full">${escHtml(t)}</span>`).join("")}</div>
+          </div>`
+              : ""
+          }
+        </div>
+
+        <!-- Footer -->
+        <div class="px-6 py-3 border-t border-gray-100 flex justify-between items-center">
+          <span class="text-xs text-gray-400">${data.created_at ? new Date(data.created_at).toLocaleDateString("pt-PT") : "agora"}</span>
+          <div class="flex gap-2">
+            <button onclick="copyCaption(this, \`${escJs(a.adaptation?.example_caption || "")}\`)" class="text-xs text-spy-600 hover:text-spy-800 font-semibold">Copiar adaptacao</button>
+            ${data.id ? `<button onclick="deleteAnalysis(${data.id}, this)" class="text-xs text-red-400 hover:text-red-600">Apagar</button>` : ""}
+          </div>
+        </div>
+      </div>`;
+      }
+
+      // History
+      async function loadHistory() {
+        const res = await fetch("/api/analyses");
+        const data = await res.json();
+        const list = document.getElementById("history-list");
+        const empty = document.getElementById("history-empty");
+        const count = document.getElementById("history-count");
+
+        if (!data.length) {
+          list.innerHTML = "";
+          empty.classList.remove("hidden");
+          count.textContent = "";
+          return;
+        }
+        empty.classList.add("hidden");
+        count.textContent = data.length + " analise(s)";
+        list.innerHTML = data.map(renderAnalysis).join("");
+      }
+
+      // Competitors
+      async function loadCompetitors() {
+        const res = await fetch("/api/competitors");
+        const data = await res.json();
+        const list = document.getElementById("comp-list");
+        const empty = document.getElementById("comp-empty");
+
+        if (!data.length) {
+          list.innerHTML = "";
+          empty.classList.remove("hidden");
+          return;
+        }
+        empty.classList.add("hidden");
+        list.innerHTML = data
+          .map(
+            (c) => `
+        <div class="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
+          <div>
+            <span class="font-semibold text-gray-900">@${c.username}</span>
+            ${c.notes ? `<span class="text-sm text-gray-500 ml-2">${escHtml(c.notes)}</span>` : ""}
+          </div>
+          <div class="flex gap-2">
+            <button onclick="scanFromComp('${c.username}')" class="text-xs bg-gray-800 text-white px-3 py-1.5 rounded-lg hover:bg-gray-900">Scan Top 3</button>
+            <button onclick="deleteComp(${c.id}, this)" class="text-xs text-red-400 hover:text-red-600 px-2">x</button>
+          </div>
+        </div>
+      `,
+          )
+          .join("");
+      }
+
+      async function addCompetitor() {
+        const username = document.getElementById("comp-input").value.trim();
+        const notes = document.getElementById("comp-notes").value.trim();
+        if (!username) return;
+        await fetch("/api/competitors", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, notes }),
+        });
+        document.getElementById("comp-input").value = "";
+        document.getElementById("comp-notes").value = "";
+        loadCompetitors();
+      }
+
+      async function deleteComp(id, btn) {
+        await fetch("/api/competitors/" + id, { method: "DELETE" });
+        btn.closest("div.flex").parentElement.remove();
+      }
+
+      async function deleteAnalysis(id, btn) {
+        if (!confirm("Apagar esta analise?")) return;
+        await fetch("/api/analyses/" + id, { method: "DELETE" });
+        btn.closest(".bg-white").remove();
+      }
+
+      function scanFromComp(username) {
+        showTab("analyze");
+        document.getElementById("profile-input").value = username;
+        scanProfile();
+      }
+
+      function copyCaption(btn, text) {
+        navigator.clipboard.writeText(text);
+        btn.textContent = "Copiado!";
+        setTimeout(() => (btn.textContent = "Copiar adaptacao"), 1500);
+      }
+
+      // Helpers
+      function fmt(n) {
+        return n >= 1000 ? (n / 1000).toFixed(1) + "k" : n || 0;
+      }
+      function escHtml(s) {
+        const d = document.createElement("div");
+        d.textContent = s;
+        return d.innerHTML;
+      }
+      function escJs(s) {
+        return (s || "")
+          .replace(/\\/g, "\\\\")
+          .replace(/`/g, "\\`")
+          .replace(/\$/g, "\\$");
+      }
+
+      // Enter to submit
+      document.getElementById("url-input").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") analyzeUrl();
+      });
+      document
+        .getElementById("profile-input")
+        ?.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") scanProfile();
+        });
+    </script>
+  </body>
+</html>
